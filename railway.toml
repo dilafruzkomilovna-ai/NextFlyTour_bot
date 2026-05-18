@@ -1,0 +1,7 @@
+[build]
+dockerfilePath = "apps/bot/Dockerfile"
+dockerContextDir = "."
+
+[[deploy]]
+startCommand = "node dist/index.js"
+restartPolicyType = "always"
