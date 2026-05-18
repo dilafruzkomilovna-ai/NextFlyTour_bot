@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <title>Admin — <%= content_for(:title) || "Nextfly" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body class="bg-stone-100 text-stone-900 antialiased min-h-screen">
+    <header class="bg-stone-900 text-white">
+      <div class="container mx-auto px-5 py-4 flex items-center justify-between">
+        <%= link_to admin_root_path, class: "font-semibold tracking-tight" do %>
+          Nextfly <span class="text-amber-400">/ admin</span>
+        <% end %>
+        <nav class="flex items-center gap-6 text-sm text-stone-300">
+          <%= link_to "Turlar", admin_tours_path, class: "hover:text-white" %>
+          <%= link_to "Saytni ko'rish ↗", root_path, target: "_blank", class: "hover:text-white" %>
+        </nav>
+      </div>
+    </header>
+
+    <% if notice.present? %>
+      <div class="container mx-auto px-5 mt-4">
+        <div class="rounded-md bg-emerald-50 border border-emerald-200 px-4 py-2 text-emerald-800 text-sm"><%= notice %></div>
+      </div>
+    <% end %>
+    <% if alert.present? %>
+      <div class="container mx-auto px-5 mt-4">
+        <div class="rounded-md bg-red-50 border border-red-200 px-4 py-2 text-red-800 text-sm"><%= alert %></div>
+      </div>
+    <% end %>
+
+    <main class="container mx-auto px-5 py-8">
+      <%= yield %>
+    </main>
+  </body>
+</html>

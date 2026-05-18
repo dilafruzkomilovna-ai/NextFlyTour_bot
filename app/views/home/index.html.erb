@@ -1,0 +1,41 @@
+<% content_for :title, "Nextfly — sayohat turlarimiz" %>
+
+<section class="container mx-auto px-5 py-20 md:py-28">
+  <div class="max-w-3xl">
+    <p class="text-amber-600 font-medium text-sm uppercase tracking-widest mb-4">Tour agentligi</p>
+    <h1 class="text-4xl md:text-6xl font-semibold tracking-tight leading-tight">
+      Dunyo bo'ylab eng yaxshi sayohatlar.
+    </h1>
+    <p class="mt-6 text-lg text-stone-600 max-w-2xl">
+      Biz siz uchun maxsus tanlangan turlarni taklif etamiz. Har bir sayohat
+      esda qoladigan tajriba bo'lib qoladi.
+    </p>
+    <div class="mt-8 flex gap-3">
+      <%= link_to "Turlarni ko'rish", tours_path,
+            class: "inline-flex items-center px-6 py-3 rounded-full bg-stone-900 text-white text-sm font-medium hover:bg-stone-800 transition" %>
+      <a href="#featured" class="inline-flex items-center px-6 py-3 rounded-full border border-stone-300 text-sm font-medium hover:border-stone-900 transition">
+        Tanlanganlar
+      </a>
+    </div>
+  </div>
+</section>
+
+<section id="featured" class="container mx-auto px-5 pb-24">
+  <div class="flex items-end justify-between mb-8">
+    <div>
+      <h2 class="text-2xl md:text-3xl font-semibold tracking-tight">Tanlangan turlar</h2>
+      <p class="text-stone-500 mt-1">Eng so'nggi va eng yaxshi sayohatlar</p>
+    </div>
+    <%= link_to "Hammasini ko'rish →", tours_path, class: "text-sm text-amber-600 hover:underline" %>
+  </div>
+
+  <% if @featured_tours.any? %>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <%= render @featured_tours %>
+    </div>
+  <% else %>
+    <div class="rounded-2xl border border-dashed border-stone-300 p-12 text-center text-stone-500">
+      Hozircha turlar qo'shilmagan. <%= link_to "Admin panelda", admin_root_path, class: "underline" %> qo'shing.
+    </div>
+  <% end %>
+</section>

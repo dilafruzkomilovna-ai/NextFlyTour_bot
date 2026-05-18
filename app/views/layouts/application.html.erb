@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="uz">
+  <head>
+    <title><%= content_for(:title) || "Nextfly — Sayohatlar" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Nextfly">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-stone-50 text-stone-900 antialiased">
+    <header class="border-b border-stone-200 bg-white">
+      <div class="container mx-auto px-5 py-4 flex items-center justify-between">
+        <%= link_to root_path, class: "text-xl font-semibold tracking-tight" do %>
+          Nextfly<span class="text-amber-600">.</span>
+        <% end %>
+        <nav class="flex items-center gap-6 text-sm">
+          <%= link_to "Bosh sahifa", root_path, class: "hover:text-amber-600" %>
+          <%= link_to "Turlar", tours_path, class: "hover:text-amber-600" %>
+        </nav>
+      </div>
+    </header>
+
+    <% if notice.present? %>
+      <div class="container mx-auto px-5 mt-4">
+        <div class="rounded-md bg-emerald-50 border border-emerald-200 px-4 py-2 text-emerald-800 text-sm"><%= notice %></div>
+      </div>
+    <% end %>
+    <% if alert.present? %>
+      <div class="container mx-auto px-5 mt-4">
+        <div class="rounded-md bg-red-50 border border-red-200 px-4 py-2 text-red-800 text-sm"><%= alert %></div>
+      </div>
+    <% end %>
+
+    <main>
+      <%= yield %>
+    </main>
+
+    <footer class="mt-24 border-t border-stone-200 bg-white">
+      <div class="container mx-auto px-5 py-8 text-sm text-stone-500 flex items-center justify-between">
+        <span>&copy; <%= Date.current.year %> Nextfly</span>
+        <span>Sayohatlaringiz uchun</span>
+      </div>
+    </footer>
+  </body>
+</html>

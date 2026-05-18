@@ -1,0 +1,134 @@
+version: '3.9'
+
+name: nextfly
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: nextfly_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: nextfly
+      POSTGRES_USER: nextfly
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nextfly_dev_password}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infrastructure/docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nextfly -d nextfly"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - nextfly-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: nextfly_redis
+    restart: unless-stopped
+    command: redis-server --requirepass ${REDIS_PASSWORD:-redis_dev_password} --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "--pass", "${REDIS_PASSWORD:-redis_dev_password}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - nextfly-network
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: development
+    container_name: nextfly_api
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    volumes:
+      - ./apps/api/src:/app/apps/api/src:ro
+      - ./prisma:/app/prisma:ro
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://nextfly:${POSTGRES_PASSWORD:-nextfly_dev_password}@postgres:5432/nextfly
+      REDIS_URL: redis://:${REDIS_PASSWORD:-redis_dev_password}@redis:6379
+    env_file:
+      - .env
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:4000/health || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - nextfly-network
+
+  bot:
+    build:
+      context: .
+      dockerfile: apps/bot/Dockerfile
+      target: development
+    container_name: nextfly_bot
+    restart: unless-stopped
+    ports:
+      - "3002:3002"
+    volumes:
+      - ./apps/bot/src:/app/apps/bot/src:ro
+    environment:
+      NODE_ENV: development
+      API_URL: http://api:4000
+      REDIS_URL: redis://:${REDIS_PASSWORD:-redis_dev_password}@redis:6379
+    env_file:
+      - .env
+    depends_on:
+      api:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - nextfly-network
+
+  admin:
+    build:
+      context: .
+      dockerfile: apps/admin/Dockerfile
+      target: development
+    container_name: nextfly_admin
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./apps/admin/src:/app/apps/admin/src:ro
+    environment:
+      NODE_ENV: development
+      API_URL: http://api:4000
+      NEXTAUTH_URL: http://localhost:3001
+    env_file:
+      - .env
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - nextfly-network
+
+volumes:
+  postgres_data:
+    name: nextfly_postgres_data
+  redis_data:
+    name: nextfly_redis_data
+
+networks:
+  nextfly-network:
+    name: nextfly_network
+    driver: bridge

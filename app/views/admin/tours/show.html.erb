@@ -1,0 +1,31 @@
+<% content_for :title, @tour.title %>
+
+<div class="max-w-3xl">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-semibold tracking-tight"><%= @tour.title %></h1>
+    <div class="flex gap-3">
+      <%= link_to "Tahrirlash", edit_admin_tour_path(@tour),
+            class: "px-4 py-2 rounded-md bg-stone-900 text-white text-sm font-medium hover:bg-stone-800" %>
+      <%= link_to "Saytda ko'rish ↗", tour_path(@tour), target: "_blank",
+            class: "px-4 py-2 rounded-md border border-stone-300 text-sm hover:border-stone-900" %>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-stone-200 p-6 space-y-3">
+    <dl class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+      <div><dt class="text-stone-500">Slug</dt><dd class="font-mono"><%= @tour.slug %></dd></div>
+      <div><dt class="text-stone-500">Yo'nalish</dt><dd><%= @tour.destination %></dd></div>
+      <div><dt class="text-stone-500">Davomiyligi</dt><dd><%= @tour.duration_days %> kun</dd></div>
+      <div><dt class="text-stone-500">Narx</dt><dd>$<%= @tour.price_usd %></dd></div>
+      <div><dt class="text-stone-500">Holat</dt>
+        <dd>
+          <% if @tour.published? %>
+            <span class="inline-flex px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs">E'lon qilingan</span>
+          <% else %>
+            <span class="inline-flex px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-xs">Qoralama</span>
+          <% end %>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</div>

@@ -1,0 +1,52 @@
+<% content_for :title, "Turlar" %>
+
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-semibold tracking-tight">Turlar</h1>
+  <%= link_to "+ Yangi tur", new_admin_tour_path,
+        class: "px-4 py-2 rounded-md bg-stone-900 text-white text-sm font-medium hover:bg-stone-800" %>
+</div>
+
+<% if @tours.any? %>
+  <div class="bg-white rounded-xl border border-stone-200 overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-stone-50 text-stone-500 text-left">
+        <tr>
+          <th class="px-4 py-3 font-medium">Nom</th>
+          <th class="px-4 py-3 font-medium">Yo'nalish</th>
+          <th class="px-4 py-3 font-medium">Davomiyligi</th>
+          <th class="px-4 py-3 font-medium">Narx</th>
+          <th class="px-4 py-3 font-medium">Holat</th>
+          <th class="px-4 py-3 font-medium text-right">Amallar</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-stone-100">
+        <% @tours.each do |tour| %>
+          <tr class="hover:bg-stone-50">
+            <td class="px-4 py-3 font-medium"><%= tour.title %></td>
+            <td class="px-4 py-3 text-stone-600"><%= tour.destination %></td>
+            <td class="px-4 py-3 text-stone-600"><%= tour.duration_days %> kun</td>
+            <td class="px-4 py-3 text-stone-600"><%= "$#{tour.price_usd.to_i}" if tour.price_usd %></td>
+            <td class="px-4 py-3">
+              <% if tour.published? %>
+                <span class="inline-flex px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs">E'lon qilingan</span>
+              <% else %>
+                <span class="inline-flex px-2 py-0.5 rounded-full bg-stone-100 text-stone-600 text-xs">Qoralama</span>
+              <% end %>
+            </td>
+            <td class="px-4 py-3 text-right space-x-3">
+              <%= link_to "Tahrir", edit_admin_tour_path(tour), class: "text-amber-600 hover:underline" %>
+              <%= button_to "O'chirish", admin_tour_path(tour), method: :delete,
+                    form: { data: { turbo_confirm: "Ishonchingiz komilmi?" }, class: "inline" },
+                    class: "text-red-600 hover:underline bg-transparent border-0 cursor-pointer p-0" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% else %>
+  <div class="rounded-xl border border-dashed border-stone-300 bg-white p-12 text-center text-stone-500">
+    Hozircha hech qanday tur qo'shilmagan.
+    <%= link_to "Birinchi turni qo'shing", new_admin_tour_path, class: "text-amber-600 underline" %>
+  </div>
+<% end %>

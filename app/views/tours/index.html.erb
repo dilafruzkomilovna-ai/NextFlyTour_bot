@@ -1,0 +1,18 @@
+<% content_for :title, "Sayohat turlari — Nextfly" %>
+
+<section class="container mx-auto px-5 py-16">
+  <div class="max-w-2xl mb-12">
+    <h1 class="text-4xl md:text-5xl font-semibold tracking-tight">Sayohat turlari</h1>
+    <p class="mt-3 text-stone-600">Barcha mavjud turlar — o'zingizga mosini tanlang.</p>
+  </div>
+
+  <% if @tours.any? %>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <%= render @tours %>
+    </div>
+  <% else %>
+    <div class="rounded-2xl border border-dashed border-stone-300 p-16 text-center text-stone-500">
+      Hozircha e'lon qilingan turlar yo'q.
+    </div>
+  <% end %>
+</section>

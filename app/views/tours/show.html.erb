@@ -1,0 +1,69 @@
+<% content_for :title, "#{@tour.title} — Nextfly" %>
+
+<article class="container mx-auto px-5 py-12">
+  <%= link_to tours_path, class: "text-sm text-stone-500 hover:text-amber-600 inline-flex items-center gap-1 mb-6" do %>
+    ← Barcha turlar
+  <% end %>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+    <div class="lg:col-span-2">
+      <div class="aspect-[16/10] bg-stone-100 rounded-2xl overflow-hidden">
+        <% if @tour.cover_image.attached? %>
+          <%= image_tag @tour.cover_image, class: "w-full h-full object-cover" %>
+        <% elsif @tour.images.attached? %>
+          <%= image_tag @tour.images.first, class: "w-full h-full object-cover" %>
+        <% else %>
+          <div class="w-full h-full flex items-center justify-center text-stone-300 text-6xl">🌄</div>
+        <% end %>
+      </div>
+
+      <% if @tour.images.attached? && @tour.images.count > 1 %>
+        <div class="grid grid-cols-4 gap-3 mt-4">
+          <% @tour.images.each do |img| %>
+            <div class="aspect-square rounded-lg overflow-hidden bg-stone-100">
+              <%= image_tag img, class: "w-full h-full object-cover" %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+
+    <aside class="lg:col-span-1">
+      <div class="sticky top-6 rounded-2xl border border-stone-200 bg-white p-6">
+        <h1 class="text-2xl md:text-3xl font-semibold tracking-tight"><%= @tour.title %></h1>
+        <% if @tour.destination.present? %>
+          <p class="mt-1 text-stone-500"><%= @tour.destination %></p>
+        <% end %>
+
+        <dl class="mt-6 space-y-3 text-sm">
+          <% if @tour.duration_days.present? %>
+            <div class="flex justify-between border-b border-stone-100 pb-3">
+              <dt class="text-stone-500">Davomiyligi</dt>
+              <dd class="font-medium"><%= @tour.duration_days %> kun</dd>
+            </div>
+          <% end %>
+          <% if @tour.price_usd.present? %>
+            <div class="flex justify-between border-b border-stone-100 pb-3">
+              <dt class="text-stone-500">Narxi</dt>
+              <dd class="font-medium text-amber-600">$<%= @tour.price_usd.to_i %></dd>
+            </div>
+          <% end %>
+        </dl>
+
+        <a href="#contact"
+           class="mt-6 block text-center px-6 py-3 rounded-full bg-stone-900 text-white text-sm font-medium hover:bg-stone-800 transition">
+          Bog'lanish
+        </a>
+      </div>
+    </aside>
+  </div>
+
+  <% if @tour.description.present? %>
+    <div class="mt-12 max-w-3xl">
+      <h2 class="text-xl font-semibold tracking-tight mb-4">Tur haqida</h2>
+      <div class="prose prose-stone text-stone-700 whitespace-pre-line leading-relaxed">
+        <%= @tour.description %>
+      </div>
+    </div>
+  <% end %>
+</article>
