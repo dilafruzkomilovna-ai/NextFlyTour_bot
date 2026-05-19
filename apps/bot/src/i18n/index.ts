@@ -1,5 +1,5 @@
 export const uz = {
-  welcome: `🌍 <b>NextFly Tour</b>ga xush kelibsiz!\n\nSayohat rejangizni bizga ishoning — arzon narxlar, sifatli xizmat!`,
+  welcome: `✈️ <b>NextFly</b> — Sayohat agentligi\n━━━━━━━━━━━━━━━━━━\n\nQulay narxlar · Sifatli xizmat · Tez buyurtma`,
   menu: {
     tours: '🗺 Turlar katalogi',
     booking: '📋 Buyurtma berish',
@@ -23,7 +23,7 @@ export const uz = {
     ask_date: '📅 Qachon jo\'nашni xohlaysiz?\n<i>Masalan: Iyun 2026</i>',
     ask_people: '👥 Necha kishi? (kattalar + bolalar)',
     confirm: (data: BookingData) =>
-      `✅ <b>Buyurtmangiz qabul qilindi!</b>\n\n👤 Ism: ${data.name}\n📞 Tel: ${data.phone}\n🗺 Tur: ${data.tour}\n🏙 Shahar: ${data.city}\n⭐ Mehmonxona: ${data.stars}\n📅 Sana: ${data.date}\n⏱ Muddat: ${data.duration}\n👥 Kishilar: ${data.people}\n\n⏳ Menejerimiz 30 daqiqa ichida siz bilan bog'lanadi!`,
+      `━━━━━━━━━━━━━━━━\n✅ <b>ARIZANGIZ QABUL QILINDI!</b>\n━━━━━━━━━━━━━━━━\n\n👤 <b>Ism:</b> ${data.name}\n📞 <b>Tel:</b> ${data.phone}\n\n🗺 <b>Tur:</b> ${data.tour}\n🏙 <b>Shahar:</b> ${data.city}\n⭐ <b>Mehmonxona:</b> ${data.stars}\n\n📅 <b>Sana:</b> ${data.date}\n⏱ <b>Muddat:</b> ${data.duration}\n👥 <b>Kishilar:</b> ${data.people}\n\n━━━━━━━━━━━━━━━━\n⏳ Menejerimiz <b>30 daqiqa</b> ichida bog'lanadi!`,
     cancel: '❌ Bekor qilish',
     back_menu: '🏠 Asosiy menyu',
   },
@@ -32,7 +32,7 @@ export const uz = {
 };
 
 export const ru = {
-  welcome: `🌍 Добро пожаловать в <b>NextFly Tour</b>!\n\nДоверьте нам ваш отдых — лучшие цены, качественный сервис!`,
+  welcome: `✈️ <b>NextFly</b> — Туристическое агентство\n━━━━━━━━━━━━━━━━━━\n\nЛучшие цены · Качественный сервис · Быстро`,
   menu: {
     tours: '🗺 Каталог туров',
     booking: '📋 Оставить заявку',
@@ -56,7 +56,7 @@ export const ru = {
     ask_date: '📅 Когда планируете выезд?\n<i>Например: Июнь 2026</i>',
     ask_people: '👥 Сколько человек? (взрослые + дети)',
     confirm: (data: BookingData) =>
-      `✅ <b>Заявка принята!</b>\n\n👤 Имя: ${data.name}\n📞 Тел: ${data.phone}\n🗺 Тур: ${data.tour}\n🏙 Город: ${data.city}\n⭐ Отель: ${data.stars}\n📅 Дата: ${data.date}\n⏱ Длительность: ${data.duration}\n👥 Человек: ${data.people}\n\n⏳ Наш менеджер свяжется с вами в течение 30 минут!`,
+      `━━━━━━━━━━━━━━━━\n✅ <b>ЗАЯВКА ПРИНЯТА!</b>\n━━━━━━━━━━━━━━━━\n\n👤 <b>Имя:</b> ${data.name}\n📞 <b>Тел:</b> ${data.phone}\n\n🗺 <b>Тур:</b> ${data.tour}\n🏙 <b>Город:</b> ${data.city}\n⭐ <b>Отель:</b> ${data.stars}\n\n📅 <b>Дата:</b> ${data.date}\n⏱ <b>Длительность:</b> ${data.duration}\n👥 <b>Человек:</b> ${data.people}\n\n━━━━━━━━━━━━━━━━\n⏳ Наш менеджер свяжется с вами в течение <b>30 минут</b>!`,
     cancel: '❌ Отмена',
     back_menu: '🏠 Главное меню',
   },
@@ -65,7 +65,7 @@ export const ru = {
 };
 
 export const en = {
-  welcome: `🌍 Welcome to <b>NextFly Tour</b>!\n\nTrust us with your travel plans — best prices, quality service!`,
+  welcome: `✈️ <b>NextFly</b> — Travel Agency\n━━━━━━━━━━━━━━━━━━\n\nBest prices · Quality service · Fast booking`,
   menu: {
     tours: '🗺 Tours catalog',
     booking: '📋 Book a tour',
@@ -89,7 +89,7 @@ export const en = {
     ask_date: '📅 When do you plan to travel?\n<i>Example: June 2026</i>',
     ask_people: '👥 How many people? (adults + children)',
     confirm: (data: BookingData) =>
-      `✅ <b>Booking received!</b>\n\n👤 Name: ${data.name}\n📞 Phone: ${data.phone}\n🗺 Tour: ${data.tour}\n🏙 City: ${data.city}\n⭐ Hotel: ${data.stars}\n📅 Date: ${data.date}\n⏱ Duration: ${data.duration}\n👥 People: ${data.people}\n\n⏳ Our manager will contact you within 30 minutes!`,
+      `━━━━━━━━━━━━━━━━\n✅ <b>BOOKING CONFIRMED!</b>\n━━━━━━━━━━━━━━━━\n\n👤 <b>Name:</b> ${data.name}\n📞 <b>Phone:</b> ${data.phone}\n\n🗺 <b>Tour:</b> ${data.tour}\n🏙 <b>City:</b> ${data.city}\n⭐ <b>Hotel:</b> ${data.stars}\n\n📅 <b>Date:</b> ${data.date}\n⏱ <b>Duration:</b> ${data.duration}\n👥 <b>People:</b> ${data.people}\n\n━━━━━━━━━━━━━━━━\n⏳ Our manager will contact you within <b>30 minutes</b>!`,
     cancel: '❌ Cancel',
     back_menu: '🏠 Main menu',
   },

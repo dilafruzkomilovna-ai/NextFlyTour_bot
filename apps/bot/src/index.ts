@@ -4,8 +4,7 @@ async function main() {
   const bot = createBot();
   await bot.telegram.deleteWebhook();
   await bot.telegram.setMyCommands([
-    { command: 'start', description: '🏠 Botni boshlash' },
-    { command: 'menu',  description: '🏠 Asosiy menyu' },
+    { command: 'start', description: '✈️ Botni boshlash' },
   ]);
   console.log('🚀 NextFly Tour bot ishga tushmoqda...');
   await bot.launch();

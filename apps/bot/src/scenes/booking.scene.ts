@@ -7,6 +7,31 @@ import { buildCalendar, formatPickedDate } from '../utils/calendar';
 type BotContext = Scenes.SceneContext;
 type I18n = ReturnType<typeof t>;
 
+// ── Send or Edit ─────────────────────────────────────────────────
+
+async function sendOrEdit(ctx: any, text: string, keyboard: ReturnType<typeof Markup.inlineKeyboard>) {
+  const msgId = ctx.wizard?.state?.msgId;
+  if (msgId) {
+    try {
+      await ctx.telegram.editMessageText(ctx.chat.id, msgId, undefined, text, {
+        parse_mode: 'HTML',
+        reply_markup: keyboard.reply_markup,
+      });
+      return;
+    } catch (e: any) {
+      if (e?.description?.includes('message is not modified')) return;
+    }
+  }
+  const sent = await ctx.reply(text, { parse_mode: 'HTML', ...keyboard });
+  if (ctx.wizard?.state) ctx.wizard.state.msgId = sent.message_id;
+}
+
+// ── Progress ─────────────────────────────────────────────────────
+
+function progress(step: number, total: number): string {
+  return '▰'.repeat(step) + '▱'.repeat(total - step) + `  <i>${step}/${total}</i>\n\n`;
+}
+
 // ── Keyboards ────────────────────────────────────────────────────
 
 function navButtons(i18n: I18n, showBack = true) {
@@ -97,17 +122,16 @@ async function step_askName(ctx: any) {
   const lang: Lang = ctx.session?.lang ?? 'uz';
   const i18n = t(lang);
   ctx.wizard.state.lang = lang;
-  await ctx.reply(i18n.booking.start, {
-    parse_mode: 'HTML',
-    ...Markup.inlineKeyboard([navButtons(i18n, false)]),
-  });
+  ctx.wizard.state.msgId = null;
+  await sendOrEdit(ctx, progress(1, 9) + i18n.booking.start, Markup.inlineKeyboard([navButtons(i18n, false)]));
 }
 
 async function step_askPhone(ctx: any) {
   const lang: Lang = ctx.wizard.state.lang ?? 'uz';
   const i18n = t(lang);
+  ctx.wizard.state.msgId = null;
   const { kb } = phoneKeyboard(lang);
-  await ctx.reply(i18n.booking.ask_phone, { parse_mode: 'HTML', ...kb });
+  await ctx.reply(progress(2, 9) + i18n.booking.ask_phone, { parse_mode: 'HTML', ...kb });
 }
 
 async function step_askTour(ctx: any) {
@@ -120,7 +144,7 @@ async function step_askTour(ctx: any) {
     )
   ]);
   buttons.push(navButtons(i18n));
-  await ctx.reply(i18n.booking.ask_tour, { parse_mode: 'HTML', ...Markup.inlineKeyboard(buttons) });
+  await sendOrEdit(ctx, progress(3, 9) + i18n.booking.ask_tour, Markup.inlineKeyboard(buttons));
 }
 
 async function step_askCity(ctx: any) {
@@ -135,7 +159,7 @@ async function step_askCity(ctx: any) {
     : lang === 'en'
     ? `📦 <b>Package includes:</b>\n${includesText}\n\n🏙 <b>Select a city:</b>`
     : `📦 <b>Paketga kiradi:</b>\n${includesText}\n\n🏙 <b>Shaharni tanlang:</b>`;
-  await ctx.reply(header, { parse_mode: 'HTML', ...cityKeyboard(tourId, lang) });
+  await sendOrEdit(ctx, progress(4, 9) + header, cityKeyboard(tourId, lang));
 }
 
 async function step_askHotelStars(ctx: any) {
@@ -143,17 +167,14 @@ async function step_askHotelStars(ctx: any) {
   const label = lang === 'ru' ? '⭐ <b>Звёздность отеля:</b>'
     : lang === 'en' ? '⭐ <b>Hotel star rating:</b>'
     : '⭐ <b>Mehmonxona yulduzini tanlang:</b>';
-  await ctx.reply(label, { parse_mode: 'HTML', ...starsKeyboard(lang) });
+  await sendOrEdit(ctx, progress(5, 9) + label, starsKeyboard(lang));
 }
 
 async function step_askDate(ctx: any) {
   const lang: Lang = ctx.wizard.state.lang ?? 'uz';
   const i18n = t(lang);
   const now = new Date();
-  await ctx.reply(i18n.booking.ask_date, {
-    parse_mode: 'HTML',
-    ...buildCalendar(now.getFullYear(), now.getMonth(), lang),
-  });
+  await sendOrEdit(ctx, progress(6, 9) + i18n.booking.ask_date, buildCalendar(now.getFullYear(), now.getMonth(), lang));
 }
 
 async function step_askDuration(ctx: any) {
@@ -161,7 +182,7 @@ async function step_askDuration(ctx: any) {
   const label = lang === 'ru' ? '⏱ <b>Сколько дней?</b>'
     : lang === 'en' ? '⏱ <b>How many days?</b>'
     : '⏱ <b>Necha kun sayohat qilasiz?</b>';
-  await ctx.reply(label, { parse_mode: 'HTML', ...durationKeyboard(lang) });
+  await sendOrEdit(ctx, progress(7, 9) + label, durationKeyboard(lang));
 }
 
 async function step_askAdults(ctx: any) {
@@ -169,7 +190,7 @@ async function step_askAdults(ctx: any) {
   const label = lang === 'ru' ? '👨‍👩‍👧 <b>Взрослые</b> (12–99 лет):'
     : lang === 'en' ? '👨‍👩‍👧 <b>Adults</b> (age 12–99):'
     : '👨‍👩‍👧 <b>Kattalar soni</b> (12–99 yosh):';
-  await ctx.reply(label, { parse_mode: 'HTML', ...peopleKeyboard('adults', lang) });
+  await sendOrEdit(ctx, progress(8, 9) + label, peopleKeyboard('adults', lang));
 }
 
 async function step_askChildren(ctx: any) {
@@ -177,7 +198,7 @@ async function step_askChildren(ctx: any) {
   const label = lang === 'ru' ? '👶 <b>Дети</b> (0–11 лет):'
     : lang === 'en' ? '👶 <b>Children</b> (0–11.99):'
     : '👶 <b>Bolalar soni</b> (0–11,99 yosh):';
-  await ctx.reply(label, { parse_mode: 'HTML', ...peopleKeyboard('children', lang) });
+  await sendOrEdit(ctx, progress(9, 9) + label, peopleKeyboard('children', lang));
 }
 
 async function sendConfirm(ctx: any) {
@@ -260,6 +281,7 @@ export const bookingScene = new Scenes.WizardScene<BotContext>(
     }
 
     (ctx as any).wizard.state.awaitManualPhone = false;
+    (ctx as any).wizard.state.msgId = null;
     await ctx.reply('✅', { ...Markup.removeKeyboard() }).then((m: any) =>
       ctx.telegram.deleteMessage(m.chat.id, m.message_id).catch(() => {})
     );

@@ -43,7 +43,10 @@ export function createBot() {
     const lang: Lang = ctx.session?.lang ?? 'uz';
     const i18n = t(lang);
     const name = (ctx.from?.first_name ?? '') + ((ctx.from?.last_name ?? '') ? ` ${ctx.from?.last_name}` : '');
-    await ctx.reply(`${i18n.welcome}\n\n👋 ${name ? name + '!' : ''}`, {
+    const greeting = name
+      ? (lang === 'ru' ? `Здравствуйте, <b>${name}</b>! 👋` : lang === 'en' ? `Hello, <b>${name}</b>! 👋` : `Salom, <b>${name}</b>! 👋`)
+      : '👋';
+    await ctx.reply(`${i18n.welcome}\n\n${greeting}\n\n${lang === 'ru' ? 'Выберите нужный раздел 👇' : lang === 'en' ? 'Choose a section below 👇' : 'Quyidagi bo\'limni tanlang 👇'}`, {
       parse_mode: 'HTML',
       ...replyKeyboard(i18n),
     });
@@ -53,11 +56,6 @@ export function createBot() {
   bot.start(async (ctx) => {
     await ctx.scene.leave().catch(() => {});
     ctx.session = {} as any;
-    await sendMainMenu(ctx);
-  });
-
-  // /menu command
-  bot.command('menu', async (ctx) => {
     await sendMainMenu(ctx);
   });
 

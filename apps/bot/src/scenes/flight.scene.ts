@@ -8,6 +8,31 @@ type BotContext = Scenes.SceneContext;
 // ── Cursor map ────────────────────────────────────────────────────
 // 1=from(text) 2=to(text) 3=trip_type 4=depart_date 5=return_date 6=class 7=adults 8=children
 
+// ── Send or Edit ─────────────────────────────────────────────────
+
+async function sendOrEdit(ctx: any, text: string, keyboard: ReturnType<typeof Markup.inlineKeyboard>) {
+  const msgId = ctx.wizard?.state?.msgId;
+  if (msgId) {
+    try {
+      await ctx.telegram.editMessageText(ctx.chat.id, msgId, undefined, text, {
+        parse_mode: 'HTML',
+        reply_markup: keyboard.reply_markup,
+      });
+      return;
+    } catch (e: any) {
+      if (e?.description?.includes('message is not modified')) return;
+    }
+  }
+  const sent = await ctx.reply(text, { parse_mode: 'HTML', ...keyboard });
+  if (ctx.wizard?.state) ctx.wizard.state.msgId = sent.message_id;
+}
+
+// ── Progress ─────────────────────────────────────────────────────
+
+function progress(step: number, total: number): string {
+  return '▰'.repeat(step) + '▱'.repeat(total - step) + `  <i>${step}/${total}</i>\n\n`;
+}
+
 // ── Keyboards ────────────────────────────────────────────────────
 
 function fNavRow(lang: Lang, showBack = true) {
@@ -50,16 +75,18 @@ function peopleKeyboard(type: 'adults' | 'children', lang: Lang) {
 
 // ── Steps ────────────────────────────────────────────────────────
 
+function flightTotal(ctx: any): number {
+  return (ctx.wizard.state.tripType === 'round') ? 8 : 7;
+}
+
 async function step_askFrom(ctx: any) {
   const lang: Lang = ctx.wizard.state.lang ?? 'uz';
+  ctx.wizard.state.msgId = null;
   const label = lang === 'ru'
     ? '🛫 <b>Откуда летите?</b>\n<i>Shahar yoki mamlakatni yozing:</i>'
     : lang === 'en' ? '🛫 <b>Flying from?</b>\n<i>Enter city or country:</i>'
     : '🛫 <b>Qayerdan uchmoqchisiz?</b>\n<i>Shahar yoki mamlakatni yozing:</i>';
-  await ctx.reply(label, {
-    parse_mode: 'HTML',
-    ...Markup.inlineKeyboard([fNavRow(lang, false)]),
-  });
+  await sendOrEdit(ctx, progress(1, 7) + label, Markup.inlineKeyboard([fNavRow(lang, false)]));
 }
 
 async function step_askTo(ctx: any) {
@@ -68,10 +95,7 @@ async function step_askTo(ctx: any) {
     ? '🛬 <b>Куда летите?</b>\n<i>Shahar yoki mamlakatni yozing:</i>'
     : lang === 'en' ? '🛬 <b>Flying to?</b>\n<i>Enter city or country:</i>'
     : '🛬 <b>Qayerga uchmoqchisiz?</b>\n<i>Shahar yoki mamlakatni yozing:</i>';
-  await ctx.reply(label, {
-    parse_mode: 'HTML',
-    ...Markup.inlineKeyboard([fNavRow(lang, true)]),
-  });
+  await sendOrEdit(ctx, progress(2, 7) + label, Markup.inlineKeyboard([fNavRow(lang, true)]));
 }
 
 async function step_askTripType(ctx: any) {
@@ -79,19 +103,17 @@ async function step_askTripType(ctx: any) {
   const label = lang === 'ru' ? '🔄 <b>Yo\'nalish turi:</b>'
     : lang === 'en' ? '🔄 <b>Trip type:</b>'
     : '🔄 <b>Yo\'nalish turini tanlang:</b>';
-  await ctx.reply(label, { parse_mode: 'HTML', ...tripTypeKeyboard(lang) });
+  await sendOrEdit(ctx, progress(3, 7) + label, tripTypeKeyboard(lang));
 }
 
 async function step_askDepartDate(ctx: any) {
   const lang: Lang = ctx.wizard.state.lang ?? 'uz';
+  const total = flightTotal(ctx);
   const label = lang === 'ru' ? '📅 <b>Uchish sanasi:</b>'
     : lang === 'en' ? '📅 <b>Departure date:</b>'
     : '📅 <b>Jo\'nash sanasi:</b>';
   const now = new Date();
-  await ctx.reply(label, {
-    parse_mode: 'HTML',
-    ...buildFlightCalendar(now.getFullYear(), now.getMonth(), lang, 'fd'),
-  });
+  await sendOrEdit(ctx, progress(4, total) + label, buildFlightCalendar(now.getFullYear(), now.getMonth(), lang, 'fd'));
 }
 
 async function step_askReturnDate(ctx: any) {
@@ -100,34 +122,36 @@ async function step_askReturnDate(ctx: any) {
     : lang === 'en' ? '📅 <b>Return date:</b>'
     : '📅 <b>Qaytish sanasi:</b>';
   const now = new Date();
-  await ctx.reply(label, {
-    parse_mode: 'HTML',
-    ...buildFlightCalendar(now.getFullYear(), now.getMonth(), lang, 'fr'),
-  });
+  await sendOrEdit(ctx, progress(5, 8) + label, buildFlightCalendar(now.getFullYear(), now.getMonth(), lang, 'fr'));
 }
 
 async function step_askClass(ctx: any) {
   const lang: Lang = ctx.wizard.state.lang ?? 'uz';
+  const total = flightTotal(ctx);
+  const step = total === 8 ? 6 : 5;
   const label = lang === 'ru' ? '💺 <b>Uchish klassi:</b>'
     : lang === 'en' ? '💺 <b>Travel class:</b>'
     : '💺 <b>Uchish klassini tanlang:</b>';
-  await ctx.reply(label, { parse_mode: 'HTML', ...classKeyboard(lang) });
+  await sendOrEdit(ctx, progress(step, total) + label, classKeyboard(lang));
 }
 
 async function step_askAdults(ctx: any) {
   const lang: Lang = ctx.wizard.state.lang ?? 'uz';
+  const total = flightTotal(ctx);
+  const step = total === 8 ? 7 : 6;
   const label = lang === 'ru' ? '👨‍👩‍👧 <b>Взрослые</b> (12+ лет):'
     : lang === 'en' ? '👨‍👩‍👧 <b>Adults</b> (12+):'
     : '👨‍👩‍👧 <b>Kattalar soni</b> (12+ yosh):';
-  await ctx.reply(label, { parse_mode: 'HTML', ...peopleKeyboard('adults', lang) });
+  await sendOrEdit(ctx, progress(step, total) + label, peopleKeyboard('adults', lang));
 }
 
 async function step_askChildren(ctx: any) {
   const lang: Lang = ctx.wizard.state.lang ?? 'uz';
+  const total = flightTotal(ctx);
   const label = lang === 'ru' ? '👶 <b>Дети</b> (0–11 лет):'
     : lang === 'en' ? '👶 <b>Children</b> (0–11):'
     : '👶 <b>Bolalar soni</b> (0–11 yosh):';
-  await ctx.reply(label, { parse_mode: 'HTML', ...peopleKeyboard('children', lang) });
+  await sendOrEdit(ctx, progress(total, total) + label, peopleKeyboard('children', lang));
 }
 
 async function sendConfirm(ctx: any) {
@@ -146,10 +170,10 @@ async function sendConfirm(ctx: any) {
   const backMenuLabel = lang === 'ru' ? '🏠 Главное меню' : lang === 'en' ? '🏠 Main menu' : '🏠 Asosiy menyu';
 
   const text = lang === 'ru'
-    ? `✅ <b>Заявка принята!</b>\n\n🛫 Откуда: ${s.from}\n🛬 Куда: ${s.to}\n${tripStr}\n📅 Uchish: ${s.departDate}${returnLine}\n${classStr}\n👥 Yo'lovchilar: ${peopleStr}\n\n⏳ Menejerimiz 30 daqiqa ichida bog'lanadi!`
+    ? `━━━━━━━━━━━━━━━━\n✅ <b>ЗАЯВКА ПРИНЯТА!</b>\n━━━━━━━━━━━━━━━━\n\n🛫 <b>Откуда:</b> ${s.from}\n🛬 <b>Куда:</b> ${s.to}\n\n${tripStr}\n📅 <b>Вылет:</b> ${s.departDate}${returnLine}\n${classStr}\n\n👥 <b>Пассажиры:</b> ${peopleStr}\n\n━━━━━━━━━━━━━━━━\n⏳ Наш менеджер свяжется с вами в течение <b>30 минут</b>!`
     : lang === 'en'
-    ? `✅ <b>Request received!</b>\n\n🛫 From: ${s.from}\n🛬 To: ${s.to}\n${tripStr}\n📅 Departure: ${s.departDate}${returnLine}\n${classStr}\n👥 Passengers: ${peopleStr}\n\n⏳ Our manager will contact you within 30 minutes!`
-    : `✅ <b>Arizangiz qabul qilindi!</b>\n\n🛫 Qayerdan: ${s.from}\n🛬 Qayerga: ${s.to}\n${tripStr}\n📅 Jo'nash: ${s.departDate}${returnLine}\n${classStr}\n👥 Yo'lovchilar: ${peopleStr}\n\n⏳ Menejerimiz 30 daqiqa ichida siz bilan bog'lanadi!`;
+    ? `━━━━━━━━━━━━━━━━\n✅ <b>REQUEST RECEIVED!</b>\n━━━━━━━━━━━━━━━━\n\n🛫 <b>From:</b> ${s.from}\n🛬 <b>To:</b> ${s.to}\n\n${tripStr}\n📅 <b>Departure:</b> ${s.departDate}${returnLine}\n${classStr}\n\n👥 <b>Passengers:</b> ${peopleStr}\n\n━━━━━━━━━━━━━━━━\n⏳ Our manager will contact you within <b>30 minutes</b>!`
+    : `━━━━━━━━━━━━━━━━\n✅ <b>ARIZANGIZ QABUL QILINDI!</b>\n━━━━━━━━━━━━━━━━\n\n🛫 <b>Qayerdan:</b> ${s.from}\n🛬 <b>Qayerga:</b> ${s.to}\n\n${tripStr}\n📅 <b>Jo'nash:</b> ${s.departDate}${returnLine}\n${classStr}\n\n👥 <b>Yo'lovchilar:</b> ${peopleStr}\n\n━━━━━━━━━━━━━━━━\n⏳ Menejerimiz <b>30 daqiqa</b> ichida bog'lanadi!`;
 
   await ctx.reply(text, {
     parse_mode: 'HTML',
